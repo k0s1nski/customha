@@ -45,6 +45,29 @@ configuration:
   dhcp_domain:
     name: DHCP domain
     description: Default domain.
+  hostapd:
+    name: Enable Wi-Fi access point
+    description: Run hostapd to turn the Wi-Fi interface into an access point.
+  hostapd_interface:
+    name: Wi-Fi interface
+    description: Wireless interface used for the access point, e.g. wlan0.
+  hostapd_address:
+    name: Access point address
+    description: >-
+      IP address and prefix given to the Wi-Fi interface, e.g. 192.168.50.1/24.
+      Use a subnet different from your home network and set the DHCP range in it.
+  hostapd_ssid:
+    name: Wi-Fi name (SSID)
+    description: Name of the Wi-Fi network.
+  hostapd_wpa_passphrase:
+    name: Wi-Fi password
+    description: WPA2 passphrase, 8 to 63 characters.
+  hostapd_channel:
+    name: Wi-Fi channel
+    description: Radio channel, 1-14 for 2.4 GHz.
+  hostapd_hw_mode:
+    name: Wi-Fi mode
+    description: a = 5 GHz, b or g = 2.4 GHz.
 network:
   53/tcp: TCP port for DNS requests.
   53/udp: UDP port for DNS requests.

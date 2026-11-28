@@ -9,6 +9,20 @@ if ! bashio::config.true 'hostapd'; then
   exec sleep infinity
 fi
 
+IFACE="$(bashio::config 'hostapd_interface')"
+ADDRESS="$(bashio::config 'hostapd_address')"
+
+if ! ip link show "${IFACE}" > /dev/null 2>&1; then
+  bashio::exit.nok "Wi-Fi interface ${IFACE} not found"
+fi
+
+# Give the access point its address, so dnsmasq can serve DHCP on it
+bashio::log.info "Setting ${ADDRESS} on ${IFACE}..."
+ip link set "${IFACE}" down
+ip addr flush dev "${IFACE}"
+ip addr add "${ADDRESS}" dev "${IFACE}"
+ip link set "${IFACE}" up
+
 # Run hostapd
 bashio::log.info "Starting hostapd..."
 
