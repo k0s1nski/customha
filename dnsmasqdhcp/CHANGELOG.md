@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- Assign an IP address to the Wi-Fi access point
+
 ## 1.1.28
 
 - Fix add-on halting at startup: scripts had CRLF line endings, and hostapd ran even when disabled
