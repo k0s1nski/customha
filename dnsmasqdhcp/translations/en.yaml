@@ -66,6 +66,11 @@ configuration:
     description: >-
       IP address and prefix given to the Wi-Fi interface, e.g. 192.168.50.1/24.
       Use a subnet different from your home network and set the DHCP range in it.
+  hostapd_nat:
+    name: Share network access
+    description: >-
+      Route Wi-Fi clients to your network and the internet through NAT. Turn off
+      to keep them isolated, reaching only Home Assistant.
   hostapd_ssid:
     name: Wi-Fi name (SSID)
     description: Name of the Wi-Fi network.

@@ -153,6 +153,13 @@ if [[ "${AP}" == "true" ]]; then
   ip link set "${IFACE}" up
 fi
 
+# Route Wi-Fi clients to the network, or remove rules left by a previous run
+if [[ "${AP}" == "true" && "$(opt hostapd_nat)" == "true" ]]; then
+  ap-nat up || bashio::log.warning "Could not set up NAT: Wi-Fi clients will not reach the network"
+else
+  ap-nat down || true
+fi
+
 DNS_CONFIG="/etc/dnsmasq.conf"
 bashio::log.info "Configuring dnsmasq..."
 tempio \

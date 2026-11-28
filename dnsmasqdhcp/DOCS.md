@@ -163,6 +163,12 @@ naming each wrong option:
 
 `dhcp_dns`, `dhcp_ntp` or static hosts outside the subnet only log a warning.
 
+#### Option: `hostapd_nat`
+
+Routes Wi-Fi clients to your network and the internet through NAT, using the
+interface of the default route (e.g. `end0`). Defaults to `true`. Turn it off
+to keep Wi-Fi clients isolated: they then only reach Home Assistant.
+
 #### Option: `hostapd_address`
 
 IP address and prefix length of the access point, e.g. `192.168.50.1/24`.

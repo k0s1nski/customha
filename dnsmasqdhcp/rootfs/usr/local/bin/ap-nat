@@ -1,0 +1,95 @@
+#!/usr/bin/env bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Route Wi-Fi access point clients to the network through NAT.
+#
+# Usage: ap-nat up|down
+#
+# Every rule is tagged with a comment, so "down" removes exactly what "up"
+# added, even after a crash.
+# ==============================================================================
+
+OPTIONS="/data/options.json"
+COMMENT="dnsmasq-addon-ap"
+IFACE="$(jq -r '.hostapd_interface // "wlan0"' "${OPTIONS}")"
+
+# Use the iptables backend that already holds the host's rules (Docker's),
+# so ours are evaluated in the same tables.
+pick_iptables() {
+  local legacy nft
+  legacy="$( { iptables-legacy-save 2>/dev/null || true; } | grep -c '^-' || true)"
+  nft="$( { iptables-nft-save 2>/dev/null || true; } | grep -c '^-' || true)"
+  if (( legacy > nft )); then
+    echo iptables-legacy
+  else
+    echo iptables-nft
+  fi
+}
+
+IPT="$(pick_iptables)"
+
+delete_tagged() {
+  local table="$1" chain="$2" rule
+  local -a args
+  { "${IPT}" -t "${table}" -S "${chain}" 2>/dev/null || true; } \
+    | { grep -- "--comment ${COMMENT}" || true; } \
+    | while read -r rule; do
+        read -r -a args <<< "${rule/#-A/-D}"
+        "${IPT}" -t "${table}" "${args[@]}" || true
+      done
+}
+
+nat_down() {
+  delete_tagged filter FORWARD
+  delete_tagged filter DOCKER-USER
+  delete_tagged nat POSTROUTING
+}
+
+nat_up() {
+  local uplink subnet chain=FORWARD
+
+  nat_down
+
+  uplink="$(ip -4 route show default | awk '{for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); exit }}')"
+  if [[ -z "${uplink}" ]]; then
+    bashio::log.warning "No default route found: Wi-Fi clients will not reach the network"
+    return 0
+  fi
+  if [[ "${uplink}" == "${IFACE}" ]]; then
+    bashio::log.warning "The default route goes through ${IFACE} itself: not routing Wi-Fi clients"
+    return 0
+  fi
+
+  subnet="$(ip -4 -o addr show dev "${IFACE}" | awk '{print $4; exit}')"
+  if [[ -z "${subnet}" ]]; then
+    bashio::log.warning "${IFACE} has no IPv4 address: not routing Wi-Fi clients"
+    return 0
+  fi
+
+  if [[ "$(cat /proc/sys/net/ipv4/ip_forward)" != "1" ]]; then
+    if ! { echo 1 > /proc/sys/net/ipv4/ip_forward; } 2>/dev/null; then
+      bashio::log.warning "IP forwarding is off on the host and cannot be turned on from the add-on: Wi-Fi clients will not reach the network"
+    fi
+  fi
+
+  # Docker drops forwarded traffic by default; DOCKER-USER runs before its rules
+  if "${IPT}" -S DOCKER-USER > /dev/null 2>&1; then
+    chain=DOCKER-USER
+  fi
+
+  "${IPT}" -I "${chain}" 1 -i "${uplink}" -o "${IFACE}" \
+    -m conntrack --ctstate RELATED,ESTABLISHED \
+    -m comment --comment "${COMMENT}" -j ACCEPT
+  "${IPT}" -I "${chain}" 1 -i "${IFACE}" -o "${uplink}" \
+    -m comment --comment "${COMMENT}" -j ACCEPT
+  "${IPT}" -t nat -A POSTROUTING -s "${subnet}" -o "${uplink}" \
+    -m comment --comment "${COMMENT}" -j MASQUERADE
+
+  bashio::log.info "Routing Wi-Fi clients ${subnet} to the network through ${uplink} (NAT, ${IPT}, ${chain})"
+}
+
+case "${1:-}" in
+  up) nat_up ;;
+  down) nat_down ;;
+  *) echo "Usage: $0 up|down" >&2; exit 2 ;;
+esac
