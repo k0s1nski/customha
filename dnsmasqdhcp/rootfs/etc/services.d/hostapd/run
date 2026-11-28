@@ -4,24 +4,12 @@
 CONFIG="/etc/hostapd/hostapd.conf"
 
 # Stay idle when hostapd is disabled, so s6 neither restarts nor halts
-if ! bashio::config.true 'hostapd'; then
+if ! jq -e '.hostapd == true' /data/options.json > /dev/null; then
   bashio::log.info "hostapd disabled, not starting it"
   exec sleep infinity
 fi
 
-IFACE="$(bashio::config 'hostapd_interface')"
-ADDRESS="$(bashio::config 'hostapd_address')"
-
-if ! ip link show "${IFACE}" > /dev/null 2>&1; then
-  bashio::exit.nok "Wi-Fi interface ${IFACE} not found"
-fi
-
-# Give the access point its address, so dnsmasq can serve DHCP on it
-bashio::log.info "Setting ${ADDRESS} on ${IFACE}..."
-ip link set "${IFACE}" down
-ip addr flush dev "${IFACE}"
-ip addr add "${ADDRESS}" dev "${IFACE}"
-ip link set "${IFACE}" up
+# The interface address is set in cont-init.d/config.sh, before dnsmasq starts
 
 # Run hostapd
 bashio::log.info "Starting hostapd..."

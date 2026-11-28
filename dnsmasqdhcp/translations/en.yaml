@@ -29,19 +29,29 @@ configuration:
     description: Enable DHCP server.
   dhcp_range:
     name: DHCP Range
-    description: CIDR range for dhcp server.
+    description: >-
+      First and last address handed out, e.g. 192.168.50.100,192.168.50.200.
+      With the access point on, it must be in the hostapd_address subnet.
   dhcp_netmask:
     name: DHCP Netmask
-    description: DHCP Netmask.
+    description: >-
+      Netmask of the DHCP network. With the access point on, it must match the
+      hostapd_address prefix (/24 = 255.255.255.0).
   dhcp_router:
     name: DHCP Router
-    description: Default router provided by DHCP server.
+    description: >-
+      Default router given to clients. Leave empty with the access point on to
+      use the access point address.
   dhcp_dns:
     name: DNS Server
-    description: List of DNS server provided by DHCP server.
+    description: >-
+      DNS server given to clients. Leave empty with the access point on to use
+      the access point address (this add-on).
   dhcp_ntp:
     name: NTP server
-    description: NTP server provided by DHCP server.
+    description: >-
+      NTP server given to clients. Leave empty with the access point on to use
+      the access point address.
   dhcp_domain:
     name: DHCP domain
     description: Default domain.
