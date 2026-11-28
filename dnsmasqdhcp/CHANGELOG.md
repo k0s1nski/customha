@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+- Check DHCP options are coherent with the access point network
+
 ## 1.2.0
 
 - Assign an IP address to the Wi-Fi access point
