@@ -1,13 +1,16 @@
-ARG BUILD_FROM=home-assistant/builder@2025.03.0
-FROM $BUILD_FROM
+# https://contributors.home-assistant.io/apps/guides/dockerfile/
+ARG BUILD_FROM=ghcr.io/home-assistant/base:3.24
+FROM ${BUILD_FROM}
 
-# Add env
-ENV LANG C.UTF-8
+ENV LANG=C.UTF-8
 
 # Setup base
 RUN apk add --no-cache dnsmasq hostapd
 
-# RUN ln -sf /bin/bash /usr/bin/bash
+# Copy root filesystem (executable bits are tracked in git)
+COPY rootfs /
 
-# Copy data
-COPY --chmod=0755 rootfs /
+LABEL \
+    org.opencontainers.image.title="Home Assistant App: Dnsmasq" \
+    org.opencontainers.image.description="A simple DNS and DHCP server" \
+    org.opencontainers.image.source="https://github.com/k0s1nski/customha"

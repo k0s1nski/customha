@@ -3,10 +3,16 @@
 # shellcheck shell=bash
 CONFIG="/etc/hostapd/hostapd.conf"
 
-# Run dnsmasq
+# Stay idle when hostapd is disabled, so s6 neither restarts nor halts
+if ! bashio::config.true 'hostapd'; then
+  bashio::log.info "hostapd disabled, not starting it"
+  exec sleep infinity
+fi
+
+# Run hostapd
 bashio::log.info "Starting hostapd..."
 
 # Set max open file limit to speed up startup
 ulimit -n 1024
 
-exec hostapd -d "${CONFIG}" < /dev/null
+exec hostapd "${CONFIG}" < /dev/null
