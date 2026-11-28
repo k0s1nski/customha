@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- Route Wi-Fi access point clients to the network through NAT
+
 ## 1.3.0
 
 - Check DHCP options are coherent with the access point network
