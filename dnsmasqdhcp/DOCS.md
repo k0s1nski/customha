@@ -152,6 +152,17 @@ hostapd_wpa_passphrase: change-me-please
 Disable the interface in **Settings** -> **System** -> **Network** first, so
 Home Assistant does not manage it at the same time as the add-on.
 
+At startup the add-on checks that these options agree and stops with an error
+naming each wrong option:
+
+- `dhcp_netmask` must match the `hostapd_address` prefix (`/24` = `255.255.255.0`).
+- `dhcp_range` must be inside the access point subnet and must not include
+  the access point address.
+- `dhcp_router` must be inside the subnet. Leave `dhcp_router`, `dhcp_dns` and
+  `dhcp_ntp` empty to use the access point address.
+
+`dhcp_dns`, `dhcp_ntp` or static hosts outside the subnet only log a warning.
+
 #### Option: `hostapd_address`
 
 IP address and prefix length of the access point, e.g. `192.168.50.1/24`.
