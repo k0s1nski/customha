@@ -127,6 +127,35 @@ Log all DNS requests. Defaults to `false`.
 
 Sets the size of the Dnsmasq cache. The default setting is 150. If this is set to 0 this disables caching. Note that huge cache sizes can create performance problems.
 
+### Option: `hostapd` (optional)
+
+Turns a Wi-Fi interface into an access point, with dnsmasq serving DHCP and
+DNS on it. Defaults to `false`.
+
+The access point needs its own subnet, different from your home network.
+`hostapd_address` is assigned to the interface, and the DHCP options must use
+the same subnet:
+
+```yaml
+dhcp: true
+dhcp_range: 192.168.50.100,192.168.50.200
+dhcp_netmask: 255.255.255.0
+dhcp_router: 192.168.50.1
+dhcp_dns: 192.168.50.1
+hostapd: true
+hostapd_interface: wlan0
+hostapd_address: 192.168.50.1/24
+hostapd_ssid: ha-wlan
+hostapd_wpa_passphrase: change-me-please
+```
+
+Disable the interface in **Settings** -> **System** -> **Network** first, so
+Home Assistant does not manage it at the same time as the add-on.
+
+#### Option: `hostapd_address`
+
+IP address and prefix length of the access point, e.g. `192.168.50.1/24`.
+
 ## Support
 
 Got questions?

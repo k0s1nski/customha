@@ -35,6 +35,7 @@ options:
   cache_size: 150
   hostapd: false
   hostapd_interface: wlan0
+  hostapd_address: 192.168.50.1/24
   hostapd_ssid: ha-wlan
   hostapd_wpa_passphrase: ThisIsMyP@ssphrase
   hostapd_channel: 6
@@ -77,6 +78,7 @@ schema:
   cache_size: int
   hostapd: bool
   hostapd_interface: str
+  hostapd_address: match(^\d{1,3}(\.\d{1,3}){3}/\d{1,2}$)
   hostapd_ssid: str
   hostapd_wpa_passphrase: password
   hostapd_channel: int(1,165)
