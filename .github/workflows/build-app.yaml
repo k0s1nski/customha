@@ -9,6 +9,11 @@ on:
       publish:
         required: true
         type: boolean
+      ref:
+        description: Commit to build (defaults to the triggering commit)
+        required: false
+        type: string
+        default: ""
 
 jobs:
   prepare:
@@ -26,6 +31,8 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Get app information
         id: info
@@ -73,6 +80,7 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - name: Build image

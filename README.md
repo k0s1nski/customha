@@ -14,6 +14,16 @@ This repository contains the following add-ons
 ![Supports aarch64 Architecture][aarch64-shield]
 ![Supports amd64 Architecture][amd64-shield]
 
+## Releases
+
+Every push to `main` that changes an add-on bumps its version, adds a
+`CHANGELOG.md` entry from the commit subjects, tags `<addon>-v<version>`
+and publishes the image.
+
+- Patch bump by default (`1.1.28` -> `1.1.29`)
+- Put `#minor` or `#major` in a commit message for a bigger bump
+- Edit `version` in `config.yaml` yourself to pick an exact version
+
 <!--
 
 Notes to developers after forking or using the github template feature:
