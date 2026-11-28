@@ -5,7 +5,7 @@ FROM ${BUILD_FROM}
 ENV LANG=C.UTF-8
 
 # Setup base
-RUN apk add --no-cache dnsmasq hostapd
+RUN apk add --no-cache dnsmasq hostapd iptables iptables-legacy
 
 # Copy root filesystem (executable bits are tracked in git)
 COPY rootfs /
