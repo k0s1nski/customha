@@ -1,0 +1,133 @@
+name: Builder
+
+env:
+  MONITORED_FILES: "config.json config.yaml config.yml Dockerfile rootfs"
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+# Serialize pushes to main so version bumps never race each other
+concurrency:
+  group: builder-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  init:
+    name: Initialize builds
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.filter.outputs.changed }}
+      changed_apps: ${{ steps.filter.outputs.changed_apps }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Get changed files
+        id: changed_files
+        uses: tj-actions/changed-files@v47
+
+      - name: Find app directories
+        id: apps
+        uses: home-assistant/actions/helpers/find-addons@07f46fd2e19967768b5fd3000f91f857452b767c # 2026.11.0
+
+      - name: Filter changed apps
+        id: filter
+        env:
+          APPS: ${{ steps.apps.outputs.addons }}
+          CHANGED_FILES: ${{ steps.changed_files.outputs.all_changed_files }}
+        run: |
+          changed_apps=()
+
+          # If the workflow files changed, rebuild all apps
+          if [[ "${CHANGED_FILES}" =~ \.github/workflows/(builder|build-app)\.yaml ]]; then
+            changed_apps=(${APPS})
+          else
+            for app in ${APPS}; do
+              for file in ${MONITORED_FILES}; do
+                if [[ "${CHANGED_FILES}" =~ ${app}/${file} ]]; then
+                  changed_apps+=("${app}")
+                  break
+                fi
+              done
+            done
+          fi
+
+          if [[ ${#changed_apps[@]} -gt 0 ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "changed_apps=$(jq -nc '$ARGS.positional' --args "${changed_apps[@]}")" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    name: Bump version and tag
+    needs: init
+    if: github.event_name == 'push' && needs.init.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.push.outputs.sha }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Bump versions, commit and tag
+        id: push
+        env:
+          APPS: ${{ needs.init.outputs.changed_apps }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          tags=()
+          summary=()
+          for app in $(jq -r '.[]' <<< "${APPS}"); do
+            version="$(.github/scripts/bump-version.sh "${app}" "${BEFORE}")"
+            tag="${app}-v${version}"
+            summary+=("${app} ${version}")
+            if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
+              echo "::warning::Tag ${tag} already exists, not tagging"
+            else
+              tags+=("${tag}")
+            fi
+          done
+
+          if ! git diff --quiet; then
+            git commit -am "Release ${summary[*]} [skip ci]"
+          fi
+          for tag in "${tags[@]}"; do
+            git tag -a "${tag}" -m "${tag}"
+          done
+          git push --atomic origin "HEAD:${GITHUB_REF}" "${tags[@]/#/refs/tags/}"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build-app:
+    name: Build ${{ matrix.app }}
+    needs: [init, release]
+    if: ${{ !failure() && !cancelled() && needs.init.outputs.changed == 'true' }}
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.init.outputs.changed_apps) }}
+    uses: ./.github/workflows/build-app.yaml
+    with:
+      app: ${{ matrix.app }}
+      publish: ${{ github.event_name == 'push' }}
+      ref: ${{ needs.release.outputs.sha || github.sha }}
+    secrets: inherit

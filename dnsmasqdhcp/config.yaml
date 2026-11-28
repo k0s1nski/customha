@@ -1,5 +1,5 @@
 ---
-version: 1.1.27
+version: 1.1.28
 slug: dnsmasq
 name: Dnsmasq
 description: A simple DNS and DHCP server
@@ -10,12 +10,9 @@ host_network: true
 privileged:
   - NET_ADMIN
 arch:
-  - armhf
-  - armv7
   - aarch64
   - amd64
-  - i386
-image:  ghcr.io/k0s1nski/{arch}-addon-dnsmasqdhcp
+image: ghcr.io/k0s1nski/addon-dnsmasqdhcp
 init: false
 options:
   defaults:
@@ -41,11 +38,11 @@ options:
   hostapd_ssid: ha-wlan
   hostapd_wpa_passphrase: ThisIsMyP@ssphrase
   hostapd_channel: 6
-  hostapd_hw_mode: g  
+  hostapd_hw_mode: g
 ports:
   53/tcp: 53
   53/udp: 53
-  69/udp: 69
+  67/udp: 67
 schema:
   defaults:
     - str
@@ -81,7 +78,7 @@ schema:
   hostapd: bool
   hostapd_interface: str
   hostapd_ssid: str
-  hostapd_wpa_passphrase: str
-  hostapd_channel: int
-  hostapd_hw_mode: str
+  hostapd_wpa_passphrase: password
+  hostapd_channel: int(1,165)
+  hostapd_hw_mode: list(a|b|g)
 startup: system
