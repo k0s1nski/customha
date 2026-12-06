@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.2
+
+- Maintenance release
+
 ## 1.4.1
 
 - Maintenance release

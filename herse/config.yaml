@@ -1,5 +1,5 @@
 name: Herse
-version: 0.1.1
+version: 0.1.2
 slug: herse
 description: Bastion SSH pour le réseau local, dans Home Assistant
 url: https://github.com/k0s1nski/herse

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Construire et publier l'image Herse ici, comme dnsmasqdhcp
+
 ## 0.1.1
 
 - CI : construire l'image de l'add-on et la publier sur GHCR
