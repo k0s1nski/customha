@@ -19,9 +19,10 @@ This repository contains the following add-ons
 ![Supports aarch64 Architecture][aarch64-shield]
 ![Supports amd64 Architecture][amd64-shield]
 
-Bastion SSH pour le réseau local. Code et image dans
-[k0s1nski/herse](https://github.com/k0s1nski/herse) : le dossier `herse/` est recopié
-automatiquement par la CI de herse à chaque nouvelle version, ne pas le modifier ici.
+Bastion SSH pour le réseau local. Le code est développé dans
+[k0s1nski/herse](https://github.com/k0s1nski/herse) : sa CI recopie `addon/` dans
+`herse/` à chaque push sur `main`, puis la CI d'ici versionne et publie l'image comme pour
+les autres add-ons. Ne pas modifier `herse/` ici, sauf `CHANGELOG.md` et la version.
 
 ## Releases
 
@@ -32,9 +33,6 @@ and publishes the image.
 - Patch bump by default (`1.1.28` -> `1.1.29`)
 - Put `#minor` or `#major` in a commit message for a bigger bump
 - Edit `version` in `config.yaml` yourself to pick an exact version
-
-Add-ons without a `Dockerfile` (like `herse`) are skipped: their image is
-built and versioned in their own repository.
 
 <!--
 
