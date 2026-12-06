@@ -1,0 +1,4 @@
+configuration:
+  hosts:
+    name: Machines
+    description: SSH targets. For each one, display name, IP or hostname, SSH port and user.
