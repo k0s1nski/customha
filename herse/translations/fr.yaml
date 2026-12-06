@@ -1,0 +1,6 @@
+configuration:
+  hosts:
+    name: Machines
+    description: >-
+      Les machines joignables en SSH. Pour chacune : nom affiché, adresse IP ou nom d'hôte,
+      port SSH (22 en général) et utilisateur.

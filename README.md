@@ -9,10 +9,19 @@ Repository with cutoms ha add-ons
 
 This repository contains the following add-ons
 
-### [dnsmasq-dhcp](./dnsmasq-dhcp)
+### [dnsmasq-dhcp](./dnsmasqdhcp)
 
 ![Supports aarch64 Architecture][aarch64-shield]
 ![Supports amd64 Architecture][amd64-shield]
+
+### [Herse](./herse)
+
+![Supports aarch64 Architecture][aarch64-shield]
+![Supports amd64 Architecture][amd64-shield]
+
+Bastion SSH pour le réseau local. Code et image dans
+[k0s1nski/herse](https://github.com/k0s1nski/herse) : le dossier `herse/` est recopié
+automatiquement par la CI de herse à chaque nouvelle version, ne pas le modifier ici.
 
 ## Releases
 
@@ -23,6 +32,9 @@ and publishes the image.
 - Patch bump by default (`1.1.28` -> `1.1.29`)
 - Put `#minor` or `#major` in a commit message for a bigger bump
 - Edit `version` in `config.yaml` yourself to pick an exact version
+
+Add-ons without a `Dockerfile` (like `herse`) are skipped: their image is
+built and versioned in their own repository.
 
 <!--
 

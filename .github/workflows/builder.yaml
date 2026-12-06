@@ -48,9 +48,14 @@ jobs:
 
           # If the workflow files changed, rebuild all apps
           if [[ "${CHANGED_FILES}" =~ \.github/workflows/(builder|build-app)\.yaml ]]; then
-            changed_apps=(${APPS})
+            for app in ${APPS}; do
+              # Add-ons sans Dockerfile (ex. herse) : image construite et
+              # versionnée dans leur propre dépôt, rien à faire ici
+              [[ -f "${app}/Dockerfile" ]] && changed_apps+=("${app}")
+            done
           else
             for app in ${APPS}; do
+              [[ -f "${app}/Dockerfile" ]] || continue
               for file in ${MONITORED_FILES}; do
                 if [[ "${CHANGED_FILES}" =~ ${app}/${file} ]]; then
                   changed_apps+=("${app}")
