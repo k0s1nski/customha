@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- Maintenance release
+
 ## 1.4.0
 
 - Route Wi-Fi access point clients to the network through NAT
